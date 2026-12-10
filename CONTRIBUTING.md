@@ -189,6 +189,8 @@ Major-version bumps are **skipped by default** (the report flags them as `drift-
 
 See [`scripts/check-version/README.md`](scripts/check-version/README.md) for the full status matrix, branch-protection notes, and `GITHUB_TOKEN` PR-trigger caveats.
 
+Bot PRs opened by `check-versions.yml` land with their workflows in `action_required` on purpose: the manual "Approve and run workflows" click is the human review checkpoint. Do not switch the Actions approval setting or add a PAT / App token to auto-run them; make the review cheap instead (diff summary, supersession check, local `make lint template validate CHART=<x>`). (Decided 2026-08-24.)
+
 <br/>
 
 ### HA rolling-upgrade verification (stateful charts)

@@ -16,6 +16,8 @@ Adding a chart under `charts/<name>/` **requires updating three index files in t
 
 Run `git status` before every chart-adding commit and confirm `SECURITY.md` and `README.md` are both modified.
 
+Before proposing a new `-cr` chart, check three things: the CR is cluster-singleton infrastructure config (a `Rollout` is not: it belongs in the app's own chart), the upstream chart's current `values.yaml` really does not template it, and the consuming infrastructure actually contains that `kind:`; running the operator is not the same as having its CRs (Decided 2026-07-29).
+
 <br/>
 
 ## Chart conventions
