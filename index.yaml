@@ -52,6 +52,50 @@ entries:
       artifacthub.io/category: integration-delivery
       artifacthub.io/changes: |
         - kind: changed
+          description: Bump appVersion from v0.35.0 to v0.35.1
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Source
+          url: https://github.com/somaz94/helm-charts
+        - name: BuildKit upstream
+          url: https://github.com/moby/buildkit
+        - name: Buildx kubernetes driver
+          url: https://docs.docker.com/build/builders/drivers/kubernetes/
+      artifacthub.io/prerelease: "false"
+    apiVersion: v2
+    appVersion: v0.35.1
+    created: "2026-12-10T03:42:06.431666895Z"
+    description: Standalone BuildKit StatefulSet — moby/buildkit pod (rootful, privileged)
+      with optional CA-bundle Secret + optional buildkitd.toml ConfigMap, cache PVC
+      via volumeClaimTemplates, ClusterIP Service on TCP 1234. Suits dev/staging container
+      builds where ephemeral buildx builders fail to verify a self-signed registry's
+      OAuth token endpoint — bake the registry CA into the BuildKit pod's trust store
+      so multi-arch buildx (kubernetes/remote driver) succeeds. NetworkPolicy, ServiceAccount,
+      kubernetesExtra escape hatch.
+    digest: 85282d07671a417dd2bc13572db550f40c3571a8f9b163c61edfa32f3c0873d7
+    home: https://github.com/somaz94/helm-charts
+    keywords:
+    - buildkit
+    - buildx
+    - oci-build
+    - cicd
+    - kubernetes
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - name: somaz94
+      url: https://github.com/somaz94
+    name: buildkit
+    sources:
+    - https://github.com/somaz94/helm-charts
+    - https://github.com/moby/buildkit
+    type: application
+    urls:
+    - https://github.com/somaz94/helm-charts/releases/download/buildkit-0.1.7/buildkit-0.1.7.tgz
+    version: 0.1.7
+  - annotations:
+      artifacthub.io/category: integration-delivery
+      artifacthub.io/changes: |
+        - kind: changed
           description: Bump appVersion from v0.34.0 to v0.35.0
       artifacthub.io/license: Apache-2.0
       artifacthub.io/links: |
@@ -5141,4 +5185,4 @@ entries:
     urls:
     - https://github.com/somaz94/helm-charts/releases/download/unity-mcp-server-0.1.0/unity-mcp-server-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-18T05:59:56.958344388Z"
+generated: "2026-12-10T03:42:06.431946188Z"
