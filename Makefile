@@ -4,8 +4,8 @@ CHARTS_DIR ?= charts
 CHART      ?=
 LEVEL      ?= patch
 
-# Repo-local CR schemas consulted by `validate` before the remote datree
-# catalog, so a kind the catalog has not published yet still gets validated.
+# Repo-local CR schemas consulted by `validate` before any remote location,
+# so a kind the catalog has not published yet still gets validated.
 # Populate with scripts/validate/vendor-crd-schema.sh.
 SCHEMAS_DIR ?= schemas
 
@@ -137,12 +137,12 @@ validate: ## kubeconform validation against k8s + CRD schemas, plus RBAC parity 
 	@mkdir -p $(KUBECONFORM_CACHE)
 	@for c in $(TARGET_CHARTS); do \
 		echo "==> kubeconform $$c"; \
-		$(HELM_TEMPLATE_CMD) | kubeconform \
+		$(HELM_TEMPLATE_CMD) | scripts/validate/kubeconform-retry.sh \
 			-strict \
 			-ignore-missing-schemas \
 			-cache $(KUBECONFORM_CACHE) \
-			-schema-location default \
 			-schema-location '$(SCHEMAS_DIR)/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+			-schema-location default \
 			-schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
 			-output json -verbose \
 		| scripts/validate/check-skips.sh $$c; \

@@ -26,6 +26,7 @@ catalog joins it invisibly. This directory closes it two ways.
 | Fix the gap | `vendor-crd-schema.sh` | Convert the upstream CRD into a repo-local schema so the resource is actually validated. |
 | Declare the gap | `allowed-skips.txt` | Record a kind that has no obtainable schema, with a written reason. |
 | Enforce | `check-skips.sh` | Fail the run on any skip that is neither fixed nor declared. |
+| Retry | `kubeconform-retry.sh` | Re-run kubeconform when a schema download fails, so a rate-limited runner does not fail the chart. |
 
 Prefer vendoring. A vendored schema validates the resource; a declaration only
 excuses it.
@@ -52,11 +53,11 @@ make validate CHART=unity-mcp-server
 ## How it works
 
 `make validate` renders each chart (plus its `ci/*.yaml` fixtures), pipes the
-manifests through kubeconform with `-output json -verbose`, and pipes that
-payload into `check-skips.sh`:
+manifests through kubeconform (via `kubeconform-retry.sh`) with
+`-output json -verbose`, and pipes that payload into `check-skips.sh`:
 
 ```
-helm template → kubeconform -output json -verbose → check-skips.sh <chart>
+helm template → kubeconform-retry.sh -output json -verbose → check-skips.sh <chart>
 ```
 
 `-verbose` matters — without it kubeconform omits passing and skipped resources
@@ -73,13 +74,17 @@ unschema'd kind rendered N times is reported once with a tally.
 
 `make validate` passes three `-schema-location` flags, consulted in order:
 
-1. `default` — kubeconform's built-in store (`yannh/kubernetes-json-schema`) for
-   core and built-in API groups.
-2. `schemas/<group>/<kind>_<version>.json` — this repo's vendored CR schemas.
+1. `schemas/<group>/<kind>_<version>.json` — this repo's vendored CR schemas.
    Local wins over remote, so a vendored schema also lets you pin a kind whose
-   catalog entry is wrong or lagging.
+   catalog entry is wrong or lagging, and it validates without a download.
+2. `default` — kubeconform's built-in store (`yannh/kubernetes-json-schema`) for
+   core and built-in API groups.
 3. The datree `CRDs-catalog` over HTTPS — broad CR coverage, but it lags
    upstream releases.
+
+A 404 moves on to the next location. Any other download error, such as GitHub's
+rate limit, ends the lookup for that kind even when a later location has the
+schema, so `kubeconform-retry.sh` waits and runs kubeconform again.
 
 Downloads are cached under `.kubeconform-cache/` (gitignored, cleared by
 `make clean`). Without the cache an offline or rate-limited run would resolve
@@ -146,6 +151,6 @@ Deployment and the Service in the snapshot diff still need a human read.
 - `PyYAML` — **only** for `vendor-crd-schema.sh`, which is a maintainer action
   that never runs in CI. `pip install pyyaml`
 
-Neither check touches the network. `check-skips.sh` needs only `python3`;
+Neither check script touches the network. `check-skips.sh` needs only `python3`;
 `check-upstream-rbac.sh` also needs `helm` and `yq` v4, and only runs for a
 chart that has an `upstream/` snapshot.
